@@ -478,6 +478,46 @@ const CREATE_TABLES: string[] = [
     enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0, 1)),
     updated_at TEXT NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS social_feeds (
+    id TEXT PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    config TEXT NOT NULL DEFAULT '{}',
+    is_running TEXT NOT NULL DEFAULT 'false',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS social_feed_members (
+    id TEXT PRIMARY KEY NOT NULL,
+    feed_id TEXT NOT NULL REFERENCES social_feeds(id) ON DELETE CASCADE,
+    character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+    awareness_enabled TEXT NOT NULL DEFAULT 'true',
+    created_at TEXT NOT NULL,
+    UNIQUE(feed_id, character_id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS social_posts (
+    id TEXT PRIMARY KEY NOT NULL,
+    feed_id TEXT NOT NULL REFERENCES social_feeds(id) ON DELETE CASCADE,
+    author_character_id TEXT,
+    content TEXT NOT NULL DEFAULT '',
+    image_path TEXT,
+    like_count INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS social_comments (
+    id TEXT PRIMARY KEY NOT NULL,
+    post_id TEXT NOT NULL REFERENCES social_posts(id) ON DELETE CASCADE,
+    author_character_id TEXT,
+    content TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS social_likes (
+    id TEXT PRIMARY KEY NOT NULL,
+    post_id TEXT NOT NULL REFERENCES social_posts(id) ON DELETE CASCADE,
+    actor TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    UNIQUE(post_id, actor)
+  )`,
 ];
 
 // ── Column migrations (ALTER TABLE for schema evolution) ──
@@ -875,4 +915,20 @@ export async function runMigrations(db: DB) {
   );
   await db.run(sql.raw(`CREATE INDEX IF NOT EXISTS idx_custom_themes_active ON custom_themes(is_active)`));
   await db.run(sql.raw(`CREATE INDEX IF NOT EXISTS idx_chat_presets_mode_active ON chat_presets(mode, is_active)`));
+
+  await db.run(
+    sql.raw(`CREATE INDEX IF NOT EXISTS idx_social_posts_feed_created ON social_posts(feed_id, created_at DESC)`),
+  );
+  await db.run(
+    sql.raw(
+      `CREATE INDEX IF NOT EXISTS idx_social_posts_author_created ON social_posts(author_character_id, created_at DESC)`,
+    ),
+  );
+  await db.run(
+    sql.raw(`CREATE INDEX IF NOT EXISTS idx_social_comments_post_created ON social_comments(post_id, created_at)`),
+  );
+  await db.run(sql.raw(`CREATE INDEX IF NOT EXISTS idx_social_likes_post ON social_likes(post_id)`));
+  await db.run(
+    sql.raw(`CREATE INDEX IF NOT EXISTS idx_social_feed_members_feed ON social_feed_members(feed_id)`),
+  );
 }

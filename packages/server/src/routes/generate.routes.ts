@@ -58,6 +58,10 @@ import {
 import { lorebookEntryPassesContextFilters, type GameStateForScanning } from "../services/lorebook/keyword-scanner.js";
 import { injectAtDepth } from "../services/lorebook/prompt-injector.js";
 import { createLLMProvider } from "../services/llm/provider-registry.js";
+import {
+  buildSocialActivitySystemMessage,
+  injectSocialActivityIntoMessages,
+} from "../services/social/social-prompt-injector.js";
 import { resolveConnectionImageDefaults } from "../services/image/image-generation-defaults.js";
 import { loadImageGenerationUserSettings } from "../services/image/image-generation-settings.js";
 import { extractLeadingThinkingBlocks } from "../services/llm/inline-thinking.js";
@@ -2518,6 +2522,17 @@ export async function generateRoutes(app: FastifyInstance) {
             knowledgeRouterActivationPassCompleted = true;
           }
           finalMessages = assembled.messages;
+          // ── Cross-context bridge: inject the participating characters' recent
+          // social-media activity as a system message so chats/roleplays see it.
+          // Gated upstream by per-member `awareness_enabled` on social_feed_members.
+          try {
+            const socialBlock = await buildSocialActivitySystemMessage(app.db, promptCharacterIds);
+            if (socialBlock) {
+              finalMessages = injectSocialActivityIntoMessages(finalMessages, socialBlock);
+            }
+          } catch (err) {
+            app.log.debug({ err }, "[social] Skipped activity injection");
+          }
           temperature = assembled.parameters.temperature;
           maxTokens = assembled.parameters.maxTokens;
           topP = assembled.parameters.topP ?? 1;

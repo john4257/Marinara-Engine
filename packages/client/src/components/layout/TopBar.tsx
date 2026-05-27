@@ -1,7 +1,19 @@
 // ──────────────────────────────────────────────
 // Layout: Top Bar (polished, with hover glow)
 // ──────────────────────────────────────────────
-import { PanelLeft, Home, Settings, Link, BookOpen, Users, Sparkles, FileText, User, Bot } from "lucide-react";
+import {
+  PanelLeft,
+  Home,
+  Settings,
+  Link,
+  BookOpen,
+  Users,
+  Sparkles,
+  FileText,
+  User,
+  Bot,
+  Hash,
+} from "lucide-react";
 import { useUIStore } from "../../stores/ui.store";
 import { useChatStore } from "../../stores/chat.store";
 import { useAgentStore } from "../../stores/agent.store";
@@ -27,6 +39,8 @@ export function TopBar() {
 
   const isBotBrowserActive = rightPanelOpen && rightPanel === "bot-browser";
   const isCharactersPanelActive = rightPanelOpen && rightPanel === "characters";
+  const socialFeedOpen = useUIStore((s) => s.socialFeedOpen);
+  const openSocialFeed = useUIStore((s) => s.openSocialFeed);
 
   return (
     <header
@@ -80,6 +94,23 @@ export function TopBar() {
           <Bot size="0.9375rem" />
           {isBotBrowserActive && (
             <span className="absolute -bottom-0.5 left-1/2 h-0.5 w-3 -translate-x-1/2 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500" />
+          )}
+        </button>
+
+        {/* Social Feed */}
+        <button
+          onClick={() => openSocialFeed()}
+          className={cn(
+            "relative rounded-lg p-2 transition-all duration-200 max-sm:p-1.5",
+            socialFeedOpen
+              ? "bg-[var(--accent)] text-[var(--primary)] shadow-sm"
+              : "text-[var(--muted-foreground)] hover:text-[var(--primary)]",
+          )}
+          title="Social Feed"
+        >
+          <Hash size="0.9375rem" />
+          {socialFeedOpen && (
+            <span className="absolute -bottom-0.5 left-1/2 h-0.5 w-3 -translate-x-1/2 rounded-full bg-gradient-to-r from-rose-400 to-pink-500" />
           )}
         </button>
 
