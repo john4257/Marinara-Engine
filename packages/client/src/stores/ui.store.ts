@@ -290,6 +290,10 @@ interface UIState {
   botBrowserOpen: boolean;
   /** When true, the main area shows the game assets browser */
   gameAssetsBrowserOpen: boolean;
+  /** When true, the main area shows the social-simulation feed view */
+  socialFeedOpen: boolean;
+  /** Currently focused social feed (null until the user picks one) */
+  activeSocialFeedId: string | null;
   /** When true, the main area shows the full-page character library */
   characterLibraryOpen: boolean;
   /** True when any open detail editor has unsaved changes */
@@ -530,6 +534,9 @@ interface UIState {
   closeBotBrowser: () => void;
   openGameAssetsBrowser: () => void;
   closeGameAssetsBrowser: () => void;
+  openSocialFeed: (feedId?: string | null) => void;
+  closeSocialFeed: () => void;
+  setActiveSocialFeed: (feedId: string | null) => void;
 
   /** Returns true if any full-page detail editor is currently open */
   hasAnyDetailOpen: () => boolean;
@@ -792,6 +799,8 @@ export const useUIStore = create<UIState>()(
       regexDetailId: null,
       botBrowserOpen: false,
       gameAssetsBrowserOpen: false,
+      socialFeedOpen: false,
+      activeSocialFeedId: null,
       characterLibraryOpen: false,
       editorDirty: false,
       detailReturnRightPanel: null,
@@ -1118,6 +1127,7 @@ export const useUIStore = create<UIState>()(
           personaDetailId: null,
           regexDetailId: null,
           botBrowserOpen: false,
+          socialFeedOpen: false,
           editorDirty: false,
           detailReturnRightPanel: null,
           rightPanelOpen: false,
@@ -1127,6 +1137,7 @@ export const useUIStore = create<UIState>()(
         set({
           botBrowserOpen: true,
           gameAssetsBrowserOpen: false,
+          socialFeedOpen: false,
           characterLibraryOpen: false,
           detailReturnRightPanel: null,
           regexDetailId: null,
@@ -1144,6 +1155,7 @@ export const useUIStore = create<UIState>()(
         set({
           gameAssetsBrowserOpen: true,
           botBrowserOpen: false,
+          socialFeedOpen: false,
           characterLibraryOpen: false,
           detailReturnRightPanel: null,
           regexDetailId: null,
@@ -1157,6 +1169,26 @@ export const useUIStore = create<UIState>()(
           ...(window.innerWidth < 768 && { rightPanelOpen: false }),
         }),
       closeGameAssetsBrowser: () => set({ gameAssetsBrowserOpen: false }),
+      openSocialFeed: (feedId) =>
+        set({
+          socialFeedOpen: true,
+          activeSocialFeedId: feedId ?? null,
+          botBrowserOpen: false,
+          gameAssetsBrowserOpen: false,
+          characterLibraryOpen: false,
+          detailReturnRightPanel: null,
+          regexDetailId: null,
+          personaDetailId: null,
+          characterDetailId: null,
+          lorebookDetailId: null,
+          presetDetailId: null,
+          connectionDetailId: null,
+          agentDetailId: null,
+          toolDetailId: null,
+          ...(window.innerWidth < 768 && { rightPanelOpen: false }),
+        }),
+      closeSocialFeed: () => set({ socialFeedOpen: false }),
+      setActiveSocialFeed: (feedId) => set({ activeSocialFeedId: feedId }),
 
       hasAnyDetailOpen: () => {
         const s = get();
@@ -1171,7 +1203,8 @@ export const useUIStore = create<UIState>()(
           s.regexDetailId ||
           s.characterLibraryOpen ||
           s.botBrowserOpen ||
-          s.gameAssetsBrowserOpen
+          s.gameAssetsBrowserOpen ||
+          s.socialFeedOpen
         );
       },
       closeAllDetails: () =>
@@ -1187,6 +1220,7 @@ export const useUIStore = create<UIState>()(
           characterLibraryOpen: false,
           botBrowserOpen: false,
           gameAssetsBrowserOpen: false,
+          socialFeedOpen: false,
           editorDirty: false,
           detailReturnRightPanel: null,
         }),
@@ -1206,6 +1240,7 @@ export const useUIStore = create<UIState>()(
           characterLibraryOpen: false,
           botBrowserOpen: false,
           gameAssetsBrowserOpen: false,
+          socialFeedOpen: false,
           editorDirty: false,
           detailReturnRightPanel: null,
           chatModeShortcutRequest: {
